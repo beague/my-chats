@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Chat Temps Réel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+#chat {
+    width: 100%;
+    max-width: 400px;
+    height: 90vh;
+    background: #020617;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+#messages {
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.message {
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    background: #1e293b;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+#input-area {
+    display: flex;
+    padding: 10px;
+    background: #020617;
+}
+
+input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+}
+
+button {
+    margin-left: 8px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="chat">
+    <div id="messages"></div>
+
+    <div id="input-area">
+        <input id="msg" placeholder="Message..." />
+        <button onclick="send()">Envoyer</button>
+    </div>
+</div>
+
+<script>
+const username = prompt("Ton pseudo :");
+if (!username) {
+    alert("Pseudo obligatoire");
+    location.reload();
+}
+
+const socket = new WebSocket(
+    "wss://TON_URL_RAILWAY/ws/" + encodeURIComponent(username)
+);
+
+socket.onmessage = (event) => {
+    const div = document.createElement("div");
+    div.className = "message";
+    div.textContent = event.data;
+    document.getElementById("messages").appendChild(div);
+};
+
+function send() {
+    const input = document.getElementById("msg");
+    if (input.value.trim() !== "") {
+        socket.send(input.value);
+        input.value = "";
+    }
+}
+</script>
+
+</body>
+</html>
